@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surpweb | Ultra-Elite Birthday 💖</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@400;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --pink: #ff2d75;
+            --soft-pink: #ff85af;
+            --gold: #ffcc00;
+            --dark-bg: #0a0612;
+            --neon-glow: 0 0 30px rgba(255, 45, 117, 0.6);
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.15);
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%; width: 100%;
+            background: radial-gradient(circle at center, #1a0b2e 0%, #0a0612 100%);
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+            color: white;
+        }
+
+        #bg-canvas { position: fixed; top: 0; left: 0; z-index: 1; pointer-events: none; }
+
+        /* --- Animations --- */
+        @keyframes eliteFadeUp {
+            0% { opacity: 0; transform: translateY(40px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .fade-in-elite {
+            animation: eliteFadeUp 1.2s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        }
+
+        .fade-out-smooth {
+            opacity: 0 !important;
+            transform: scale(1.05) translateY(-20px);
+            transition: 0.8s ease-in-out;
+        }
+
+        /* --- ELITE Login Page Styles --- */
+        #login-stage {
+            position: fixed; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 3000; background: var(--dark-bg);
+            transition: 1s ease-in-out;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            padding: 50px 40px; border-radius: 40px;
+            border: 1px solid var(--glass-border);
+            text-align: center; width: 320px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5), inset 0 0 20px rgba(255,255,255,0.02);
+        }
+
+        .login-card h2 { 
+            font-family: 'Dancing Script'; 
+            font-size: 2.5rem; 
+            margin-bottom: 30px; 
+            background: linear-gradient(to bottom, #fff, var(--soft-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .login-input {
+            width: 100%; padding: 15px; margin-bottom: 20px;
+            border-radius: 15px; border: 1px solid rgba(255,255,255,0.1); outline: none;
+            background: rgba(0, 0, 0, 0.2); color: white;
+            text-align: center; box-sizing: border-box;
+            transition: 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .login-input:focus {
+            border-color: var(--pink);
+            box-shadow: 0 0 15px rgba(255, 45, 117, 0.3);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        /* --- LUXURY BUTTON WITH HOVER --- */
+        .btn-luxury {
+            margin-top: 30px; padding: 18px 45px;
+            background: linear-gradient(45deg, var(--pink), #ff5e95);
+            color: white; border: none; border-radius: 50px;
+            font-size: 0.9rem; font-weight: 900;
+            text-transform: uppercase; letter-spacing: 3px;
+            cursor: pointer; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 20px rgba(255, 45, 117, 0.3);
+            transform: translateZ(30px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-luxury:hover {
+            transform: translateZ(50px) scale(1.05) translateY(-5px);
+            box-shadow: 0 20px 40px rgba(255, 45, 117, 0.5);
+            letter-spacing: 4px;
+        }
+
+        .btn-luxury:active {
+            transform: scale(0.98);
+        }
+
+        /* --- Main Stage --- */
+        #main-stage {
+            position: relative; z-index: 100;
+            display: none; text-align: center; opacity: 0;
+            perspective: 2000px;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            padding: 60px 40px; border-radius: 50px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 50px 100px rgba(0,0,0,0.8), inset 0 0 20px rgba(255,255,255,0.05);
+            max-width: 500px; width: 90%;
+            transform-style: preserve-3d;
+            transition: transform 0.2s ease-out, opacity 0.8s;
+        }
+
+        .bday-text {
+            font-family: 'Dancing Script', cursive; font-size: 3.5rem;
+            background: linear-gradient(to right, #fff, var(--pink), var(--soft-pink));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin: 10px 0; filter: drop-shadow(0 0 10px rgba(255, 45, 117, 0.5));
+            transform: translateZ(50px);
+        }
+
+        #gallery-stage {
+            position: fixed; inset: 0; z-index: 500;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            opacity: 0; background: rgba(10, 6, 18, 0.95);
+            transition: opacity 1s ease;
+        }
+
+        #pop-instruction { font-family: 'Dancing Script'; font-size: 2.5rem; margin-bottom: 30px; visibility: hidden; opacity: 0; transition: opacity 0.5s; }
+        .balloon-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+        .balloon {
+            width: 85px; height: 105px; border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+            position: relative; cursor: pointer;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.2) 20%, transparent 50%),
+                        radial-gradient(circle at 50% 50%, var(--balloon-color, #ff2d75) 0%, #000 150%);
+            box-shadow: inset -5px -10px 20px rgba(0,0,0,0.3), 0 15px 25px rgba(0,0,0,0.4);
+            animation: floatSway 4s ease-in-out infinite alternate;
+        }
+        .balloon::before {
+            content: ""; position: absolute; bottom: -6px; left: 50%;
+            transform: translateX(-50%);
+            border-left: 8px solid transparent; border-right: 8px solid transparent;
+            border-bottom: 12px solid var(--balloon-color, #ff2d75);
+            filter: brightness(0.8);
+        }
+        @keyframes floatSway {
+            0% { transform: translateY(0) rotate(-3deg); }
+            100% { transform: translateY(-40px) translateX(10px) rotate(3deg); }
+        }
+        #mega-container { position: absolute; top: 55%; left: 50%; transform: translate(-50%, -50%); display: none; justify-content: center; align-items: center; z-index: 600; }
+        .mega-balloon {
+            width: 150px; height: 180px;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.2) 20%, transparent 50%),
+                        radial-gradient(circle at 50% 50%, #ffcc00 0%, #b8860b 120%);
+            border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+            cursor: pointer; box-shadow: 0 0 60px rgba(255, 204, 0, 0.6), inset -10px -15px 30px rgba(0,0,0,0.3);
+            animation: floatSway 3s ease-in-out infinite alternate;
+        }
+        .floating-polaroid { position: fixed; background: white; padding: 10px; padding-bottom: 15px; width: 130px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; cursor: pointer; display: none; border-radius: 4px; opacity: 0; }
+        .floating-polaroid img { width: 100%; height: 110px; object-fit: cover; border-radius: 2px; }
+        .pol-design-cap { font-family: 'Dancing Script', cursive; color: #444; font-size: 1.1rem; text-align: center; margin-top: 8px; }
+        @keyframes polFadeIn { 0% { opacity: 0; transform: translateY(50px) scale(0.8); } 100% { opacity: 1; transform: translateY(0) scale(1) rotate(var(--pol-rotation)); } }
+        #letter-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); backdrop-filter: blur(15px); z-index: 5000; display: none; align-items: center; justify-content: center; }
+        .letter-paper { width: 85%; max-width: 450px; background: #fffaf0; padding: 40px; border-radius: 5px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); position: relative; transform: translateY(100vh); transition: 1s cubic-bezier(0.175, 0.885, 0.32, 1.275); color: #333; line-height: 1.6; }
+        .letter-paper.open { transform: translateY(0); }
+        #typewriter-text { font-family: 'Dancing Script', cursive; font-size: 1.5rem; min-height: 250px; white-space: pre-wrap; color: #2c3e50; }
+        .letter-close { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; cursor: pointer; color: var(--pink); }
+        #love-letter-btn { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%) scale(0); z-index: 1500; display: none; transition: 0.5s; opacity: 0; }
+        #love-letter-btn.show { display: block; transform: translateX(-50%) scale(1); opacity: 1; }
+        #photo-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 6000; display: none; align-items: center; justify-content: center; }
+        .polaroid-frame { background: white; padding: 15px; padding-bottom: 60px; transform: rotate(-3deg) scale(0.8); transition: 0.5s; box-shadow: 0 50px 100px rgba(0,0,0,1); }
+        #photo-overlay.active .polaroid-frame { transform: rotate(0deg) scale(1); }
+        .polaroid-frame img { width: 280px; height: 320px; object-fit: cover; }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div id="login-stage">
+        <div class="login-card fade-in-elite">
+            <h2>Identity Verify ❤️</h2>
+            <input type="text" id="userInput" class="login-input" placeholder="Enter Username">
+            <input type="password" id="passInput" class="login-input" placeholder="Enter Password">
+            <button class="btn-luxury" style="margin-top:10px; padding: 12px 35px;" onclick="checkPass()">Unlock Magic</button>
+            <p id="error-msg" style="color: var(--pink); font-size: 0.8rem; margin-top: 15px; display: none; font-weight: 600;">Invalid Identity! Try again.</p>
+        </div>
+    </div>
+
+    <div id="main-stage">
+        <div class="glass-card" id="tilt-card">
+            <p style="font-family: 'Dancing Script'; font-size: 1.4rem; color: var(--soft-pink); margin-bottom: 0;">
+                "Un kaayangaluku Marundhagavum ..Un kanavugaluku 
+            </p>
+            <p style="font-family: 'Dancing Script'; font-size: 1.4rem; color: var(--soft-pink); margin-top: 5px;">
+                "thunaiyagavum..un nizhalaai endrum naa irupen..."" 🌸
+            </p>
+
+            <h1 class="bday-text">Happy Birthday Chellam! 💖</h1>
+            <p style="opacity: 0.6; margin-top: 20px; letter-spacing: 2px; font-size: 0.8rem;">SURPWEB | UNAKU ETHU PIDIKUM ❤️</p>
+            <button class="btn-luxury" onclick="showBalloons()">Enter Love World ✨</button>
+        </div>
+    </div>
+
+    <div id="gallery-stage">
+        <h2 id="pop-instruction">Pop for a surprise! 🎈</h2>
+        <div class="balloon-grid" id="balloon-box"></div>
+        <div id="mega-container">
+            <div class="mega-balloon" onclick="popMega(this)"></div>
+        </div>
+    </div>
+
+    <div id="letter-overlay">
+        <div class="letter-paper" id="letter-paper">
+            <span class="letter-close" onclick="closeLetter()">×</span>
+            <div id="typewriter-text"></div>
+            <div style="text-align: right; margin-top: 20px; font-family: 'Dancing Script'; font-size: 1.4rem;">
+                With Love, <br> Your Partner ❤️
+            </div>
+        </div>
+    </div>
+
+    <button class="btn-luxury" id="love-letter-btn" onclick="openLoveLetter()">Open My Words💌</button>
+
+    <div id="photo-overlay" onclick="this.classList.remove('active'); setTimeout(()=>this.style.display='none', 500)">
+        <div class="polaroid-frame">
+            <img id="popup-img" src="" alt="">
+            <div id="popup-text" style="color: #222; text-align: center; font-family: 'Dancing Script'; font-size: 1.5rem; margin-top: 10px;">Forever & Always ❤️</div>
+        </div>
+    </div>
+
+    <script>
+        const balloonPhotos = [
+            "assets/img-1.jpeg", "assets/img-2.jpeg", "assets/img-3.jpeg", 
+            "assets/img-5.jpeg", "assets/img-11.jpeg", "assets/img-7.jpeg"
+        ];
+
+        const cascadePhotos = [
+            "assets/girl-1.jpeg", "assets/img-4.jpeg", "assets/img-6.jpeg", "assets/img-2.jpeg", "assets/img-10.jpeg", 
+            "assets/girl-2.jpeg", "assets/img-8.jpeg", "assets/girl-3.jpeg", "assets/img-1.jpeg", "assets/girl-4.jpeg"
+        ];
+
+        function checkPass() {
+            const user = document.getElementById('userInput').value.toLowerCase();
+            const pass = document.getElementById('passInput').value.toLowerCase();
+            
+            if(user === "harish sailaja" && pass === "10.09.24") {
+                const loginStage = document.getElementById('login-stage');
+                loginStage.style.opacity = '0';
+                setTimeout(() => {
+                    loginStage.style.display = 'none';
+                    startBirthday();
+                }, 1000);
+            } else {
+                document.getElementById('error-msg').style.display = 'block';
+            }
+        }
+
+        function startBirthday() {
+            const main = document.getElementById('main-stage');
+            const card = document.getElementById('tilt-card');
+            main.style.display = 'block';
+            card.classList.add('fade-in-elite');
+            setTimeout(() => {
+                main.style.opacity = '1';
+                confetti({ particleCount: 200, spread: 100, origin: { y: 0.6 } });
+            }, 50);
+        }
+
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        const emojis = ['💖', '❤️', '✨', '🌸', '🥰'];
+        let particles = [];
+
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize); resize();
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + 50;
+                this.text = emojis[Math.floor(Math.random() * emojis.length)];
+                this.size = Math.random() * 20 + 15;
+                this.speed = Math.random() * 1.5 + 0.5;
+                this.opacity = Math.random() * 0.5 + 0.3;
+                this.swing = Math.random() * 2;
+            }
+            update() {
+                this.y -= this.speed;
+                this.x += Math.sin(this.y / 50) * this.swing;
+                if (this.y < -50) this.reset();
+            }
+            draw() {
+                ctx.globalAlpha = this.opacity;
+                ctx.font = `${this.size}px serif`;
+                ctx.fillStyle = "white";
+                ctx.fillText(this.text, this.x, this.y);
+            }
+        }
+        for(let i=0; i<40; i++) particles.push(new Particle());
+        function animate() {
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        const cardTilt = document.getElementById('tilt-card');
+        window.addEventListener('mousemove', (e) => {
+            let xAxis = (window.innerWidth / 2 - e.pageX) / 25;
+            let yAxis = (window.innerHeight / 2 - e.pageY) / 25;
+            if(cardTilt) cardTilt.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+
+        const colors = ['#ff2d75', '#ff5e95', '#ff85af', '#ffcc00', '#00d2ff', '#9d50bb'];
+        const quotes = ["You're my world! 🌍", "Stay happy always! ✨", "My favorite person! ❤️", "You are magic! 🪄", "Pure Soul! 💎", "Love you loads! 🥰"];
+        let balloonsPopped = 0;
+
+        function showBalloons() {
+            const mainCard = document.getElementById('tilt-card');
+            const mainStage = document.getElementById('main-stage');
+            mainCard.classList.add('fade-out-smooth');
+            setTimeout(() => {
+                mainStage.style.display = 'none';
+                const gallery = document.getElementById('gallery-stage');
+                gallery.style.display = 'flex';
+                setTimeout(() => { gallery.style.opacity = '1'; }, 50);
+                const box = document.getElementById('balloon-box');
+                box.innerHTML = ''; 
+                for(let i=0; i<6; i++) {
+                    const b = document.createElement('div');
+                    b.className = 'balloon';
+                    b.style.setProperty('--balloon-color', colors[i]);
+                    b.onclick = () => { b.style.transform = "scale(1.2)"; setTimeout(() => pop(i, b), 100); };
+                    box.appendChild(b);
+                }
+                document.getElementById('pop-instruction').style.visibility = 'visible';
+                document.getElementById('pop-instruction').style.opacity = '1';
+            }, 800);
+        }
+
+        function pop(i, el) {
+            confetti({ particleCount: 50, origin: { x: 0.5, y: 0.5 } });
+            el.style.visibility = 'hidden';
+            el.style.pointerEvents = 'none';
+            balloonsPopped++;
+            showPopup(balloonPhotos[i], quotes[i]);
+            if(balloonsPopped === 6) {
+                document.getElementById('pop-instruction').innerText = "Pop the big one! 🌟";
+                const megaCont = document.getElementById('mega-container');
+                megaCont.style.display = 'flex';
+                setTimeout(() => { megaCont.style.opacity = '1'; }, 50);
+            }
+        }
+
+        function popMega(el) {
+            confetti({ particleCount: 400, spread: 160, origin: { y: 0.6 }, colors: ['#ffcc00', '#ffffff', '#ff2d75'] });
+            el.style.visibility = 'hidden';
+            setTimeout(() => {
+                document.getElementById('gallery-stage').style.display = 'none';
+                spawnCascadePolaroids();
+            }, 500);
+        }
+
+        let activePolaroids = [];
+        let canStartFloating = false;
+        
+        function spawnCascadePolaroids() {
+            const numPolaroids = cascadePhotos.length;
+            const spawnInterval = 600; // --- KEY CHANGE: Time gap between each photo in milliseconds ---
+
+            for (let i = 0; i < numPolaroids; i++) {
+                const pol = document.createElement('div');
+                pol.className = 'floating-polaroid';
+                const finalLeft = `${10 + Math.random() * 70}%`;
+                const finalTop = `${10 + Math.random() * 70}%`;
+                const randomRotation = (Math.random() - 0.5) * 40;
+                pol.style.left = finalLeft;
+                pol.style.top = finalTop;
+                pol.style.display = 'block';
+                pol.style.setProperty('--pol-rotation', `${randomRotation}deg`);
+                pol.innerHTML = `<img src="${cascadePhotos[i]}"><div class="pol-design-cap">✨ Miss you ❤️</div>`;
+                pol.onclick = () => showPopup(pol.querySelector('img').src, "I love you! ✨");
+                document.body.appendChild(pol);
+                
+                // Staggered fade in with the new longer delay
+                setTimeout(() => { pol.style.animation = `polFadeIn 1s ease-out forwards`; }, i * spawnInterval);
+                
+                activePolaroids.push({
+                    el: pol, x: parseFloat(finalLeft), y: parseFloat(finalTop),
+                    vx: (Math.random() - 0.5) * 0.08, vy: (Math.random() - 0.5) * 0.08,
+                    rotation: randomRotation, vr: (Math.random() - 0.5) * 0.02
+                });
+            }
+            
+            // Wait for all staggered animations to finish before starting movement and showing final button
+            setTimeout(() => {
+                canStartFloating = true;
+                updatePolaroids();
+                const btn = document.getElementById('love-letter-btn');
+                btn.classList.add('show');
+            }, (numPolaroids * spawnInterval) + 1000); 
+        }
+
+        function updatePolaroids() {
+            if (!canStartFloating) return;
+            activePolaroids.forEach(p => {
+                p.x += p.vx; p.y += p.vy; p.rotation += p.vr;
+                if (p.x < 5 || p.x > 85) p.vx *= -1;
+                if (p.y < 5 || p.y > 85) p.vy *= -1;
+                p.el.style.left = `${p.x}%`; p.el.style.top = `${p.y}%`;
+                p.el.style.transform = `rotate(${p.rotation}deg)`;
+            });
+            requestAnimationFrame(updatePolaroids);
+        }
+
+        const letterMessage = "Hi pahh..!!  ❤️\n\n Inniku Unnoda day..So Edhuku feel pannama hpy ah iru....\n\nInniku mattu ila ennaiku unna kasta paduthama naa paathukura..\n En appa ku kuda enna pudikama vittu ponaga but still nee enkuda Iruka enna nambura..!\n\nSo ennaiku unna yematha maata I promise...\n  yaar enna sonnalu paravalla I'm always be with you..!! ✨\n\n   I Love you so much & I Miss youu";
+
+        function openLoveLetter() {
+            const overlay = document.getElementById('letter-overlay');
+            const paper = document.getElementById('letter-paper');
+            const textEl = document.getElementById('typewriter-text');
+            overlay.style.display = 'flex';
+            textEl.innerHTML = ""; 
+            setTimeout(() => {
+                paper.classList.add('open');
+                setTimeout(() => typeWriter(letterMessage, 0, textEl), 1000);
+            }, 50);
+        }
+
+        function typeWriter(text, i, element) {
+            if (i < text.length) {
+                element.innerHTML += text.charAt(i);
+                setTimeout(() => typeWriter(text, i + 1, element), 50);
+            }
+        }
+
+        function closeLetter() {
+            const paper = document.getElementById('letter-paper');
+            paper.classList.remove('open');
+            setTimeout(() => document.getElementById('letter-overlay').style.display = 'none', 800);
+        }
+
+        function showPopup(img, text) {
+            const overlay = document.getElementById('photo-overlay');
+            document.getElementById('popup-img').src = img;
+            document.getElementById('popup-text').innerText = text;
+            overlay.style.display = 'flex';
+            setTimeout(() => overlay.classList.add('active'), 50);
+        }
+    </script>
+</body>
+</html>
+
+
